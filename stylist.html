@@ -1,0 +1,699 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>AI Stylist | Retail-genie - Your Personal Fashion Assistant</title>
+    
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700;14..32,800&family=Playfair+Display:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #0A0A0F;
+            color: #FFFFFF;
+            overflow-x: hidden;
+        }
+
+        /* Gradient Background */
+        .gradient-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at 20% 50%, rgba(212, 175, 55, 0.08) 0%, transparent 50%),
+                        radial-gradient(circle at 80% 80%, rgba(212, 175, 55, 0.05) 0%, transparent 50%);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        /* Navigation */
+        .nav {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            padding: 1.2rem 5%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 100;
+            background: rgba(10, 10, 15, 0.95);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid rgba(212, 175, 55, 0.2);
+        }
+
+        .logo {
+            font-size: 1.6rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #D4AF37 0%, #F3E5AB 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            font-family: 'Playfair Display', serif;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 2rem;
+            align-items: center;
+        }
+
+        .nav-links a {
+            color: #FFFFFF;
+            text-decoration: none;
+            font-weight: 500;
+            font-size: 0.9rem;
+            transition: color 0.3s ease;
+        }
+
+        .nav-links a:hover,
+        .nav-links a.active {
+            color: #D4AF37;
+        }
+
+        .nav-btn {
+            background: linear-gradient(135deg, #D4AF37, #B49450);
+            padding: 0.6rem 1.5rem;
+            border-radius: 100px;
+            color: #0A0A0F !important;
+            font-weight: 600;
+        }
+
+        /* Main Container */
+        .container {
+            position: relative;
+            z-index: 2;
+            padding-top: 80px;
+            min-height: 100vh;
+        }
+
+        /* Page Header */
+        .page-header {
+            text-align: center;
+            padding: 2rem 5% 1rem;
+        }
+
+        .page-header h1 {
+            font-size: 3rem;
+            font-family: 'Playfair Display', serif;
+            margin-bottom: 0.5rem;
+            background: linear-gradient(135deg, #FFFFFF, #D4AF37);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .page-header p {
+            color: rgba(255, 255, 255, 0.6);
+            font-size: 1rem;
+        }
+
+        /* Main Layout */
+        .stylist-layout {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 1rem 5% 3rem;
+            display: grid;
+            grid-template-columns: 1fr 350px;
+            gap: 2rem;
+        }
+
+        /* Chat Container */
+        .chat-container {
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 24px;
+            border: 1px solid rgba(212, 175, 55, 0.1);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            height: calc(100vh - 200px);
+            min-height: 600px;
+        }
+
+        .chat-header {
+            padding: 1.5rem;
+            background: rgba(212, 175, 55, 0.1);
+            border-bottom: 1px solid rgba(212, 175, 55, 0.2);
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .chat-avatar {
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(135deg, #D4AF37, #B49450);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+        }
+
+        .chat-header-info h3 {
+            font-size: 1.1rem;
+            margin-bottom: 0.2rem;
+        }
+
+        .chat-header-info p {
+            font-size: 0.8rem;
+            color: rgba(255, 255, 255, 0.6);
+        }
+
+        .chat-status {
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            background: #4CAF50;
+            border-radius: 50%;
+            margin-right: 0.5rem;
+            animation: pulse 1.5s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        /* Chat Messages */
+        .chat-messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 1.5rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .message {
+            display: flex;
+            gap: 0.8rem;
+            max-width: 80%;
+            animation: fadeInUp 0.3s ease;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .message.user {
+            align-self: flex-end;
+            flex-direction: row-reverse;
+        }
+
+        .message-avatar {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: rgba(212, 175, 55, 0.2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.8rem;
+            flex-shrink: 0;
+        }
+
+        .message.user .message-avatar {
+            background: linear-gradient(135deg, #D4AF37, #B49450);
+        }
+
+        .message-content {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 0.8rem 1rem;
+            border-radius: 18px;
+            line-height: 1.5;
+            font-size: 0.9rem;
+        }
+
+        .message.user .message-content {
+            background: rgba(212, 175, 55, 0.15);
+            border-bottom-right-radius: 4px;
+        }
+
+        .message.bot .message-content {
+            border-bottom-left-radius: 4px;
+        }
+
+        .message-time {
+            font-size: 0.7rem;
+            color: rgba(255, 255, 255, 0.4);
+            margin-top: 0.3rem;
+        }
+
+        /* Typing Indicator */
+        .typing-indicator {
+            display: flex;
+            gap: 0.3rem;
+            padding: 0.8rem 1rem;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 18px;
+            width: fit-content;
+        }
+
+        .typing-dot {
+            width: 6px;
+            height: 6px;
+            background: #D4AF37;
+            border-radius: 50%;
+            animation: typing 1.4s infinite;
+        }
+
+        .typing-dot:nth-child(2) { animation-delay: 0.2s; }
+        .typing-dot:nth-child(3) { animation-delay: 0.4s; }
+
+        @keyframes typing {
+            0%, 60%, 100% { transform: translateY(0); opacity: 0.4; }
+            30% { transform: translateY(-5px); opacity: 1; }
+        }
+
+        /* Chat Input */
+        .chat-input-container {
+            padding: 1.5rem;
+            border-top: 1px solid rgba(212, 175, 55, 0.1);
+            background: rgba(0, 0, 0, 0.3);
+        }
+
+        .chat-input-wrapper {
+            display: flex;
+            gap: 1rem;
+            align-items: flex-end;
+        }
+
+        .chat-input {
+            flex: 1;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(212, 175, 55, 0.3);
+            border-radius: 24px;
+            padding: 0.8rem 1.2rem;
+            color: white;
+            font-family: inherit;
+            font-size: 0.9rem;
+            resize: none;
+            max-height: 120px;
+            transition: all 0.3s ease;
+        }
+
+        .chat-input:focus {
+            outline: none;
+            border-color: #D4AF37;
+            box-shadow: 0 0 10px rgba(212, 175, 55, 0.2);
+        }
+
+        .send-btn {
+            width: 44px;
+            height: 44px;
+            background: linear-gradient(135deg, #D4AF37, #B49450);
+            border: none;
+            border-radius: 50%;
+            color: #0A0A0F;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .send-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 5px 15px rgba(212, 175, 55, 0.3);
+        }
+
+        /* Sidebar */
+        .stylist-sidebar {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        /* Style Profile */
+        .style-profile {
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 24px;
+            padding: 1.5rem;
+            border: 1px solid rgba(212, 175, 55, 0.1);
+        }
+
+        .style-profile h3 {
+            margin-bottom: 1rem;
+            color: #D4AF37;
+            font-size: 1rem;
+        }
+
+        .style-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .style-tag {
+            padding: 0.5rem 1rem;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(212, 175, 55, 0.3);
+            border-radius: 100px;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .style-tag:hover,
+        .style-tag.active {
+            background: rgba(212, 175, 55, 0.2);
+            border-color: #D4AF37;
+        }
+
+        /* Wardrobe */
+        .wardrobe-section {
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 24px;
+            padding: 1.5rem;
+            border: 1px solid rgba(212, 175, 55, 0.1);
+        }
+
+        .wardrobe-section h3 {
+            margin-bottom: 1rem;
+            color: #D4AF37;
+            font-size: 1rem;
+        }
+
+        .wardrobe-items {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+            max-height: 200px;
+            overflow-y: auto;
+        }
+
+        .wardrobe-item {
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+            padding: 0.5rem;
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 12px;
+            transition: all 0.3s ease;
+        }
+
+        .wardrobe-item:hover {
+            background: rgba(212, 175, 55, 0.1);
+        }
+
+        .wardrobe-item-color {
+            width: 30px;
+            height: 30px;
+            border-radius: 8px;
+        }
+
+        .add-item-btn {
+            width: 100%;
+            margin-top: 1rem;
+            padding: 0.6rem;
+            background: transparent;
+            border: 1px dashed rgba(212, 175, 55, 0.5);
+            border-radius: 12px;
+            color: #D4AF37;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        /* Weather Widget */
+        .weather-widget {
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 24px;
+            padding: 1.5rem;
+            border: 1px solid rgba(212, 175, 55, 0.1);
+        }
+
+        .weather-info {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-top: 0.5rem;
+        }
+
+        .weather-icon {
+            font-size: 2rem;
+        }
+
+        .weather-temp {
+            font-size: 1.5rem;
+            font-weight: bold;
+        }
+
+        /* Footer */
+        .footer {
+            background: rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(20px);
+            border-top: 1px solid rgba(212, 175, 55, 0.1);
+            padding: 3rem 5% 1.5rem;
+            margin-top: 3rem;
+        }
+
+        .footer-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .footer-section h3 {
+            color: #D4AF37;
+            margin-bottom: 1rem;
+            font-size: 1rem;
+        }
+
+        .footer-section ul {
+            list-style: none;
+        }
+
+        .footer-section ul li {
+            margin-bottom: 0.5rem;
+        }
+
+        .footer-section ul li a {
+            color: rgba(255, 255, 255, 0.6);
+            text-decoration: none;
+        }
+
+        .footer-bottom {
+            text-align: center;
+            padding-top: 1.5rem;
+            border-top: 1px solid rgba(212, 175, 55, 0.1);
+            color: rgba(255, 255, 255, 0.5);
+            font-size: 0.8rem;
+        }
+
+        /* Scrollbar */
+        .chat-messages::-webkit-scrollbar,
+        .wardrobe-items::-webkit-scrollbar {
+            width: 4px;
+        }
+
+        .chat-messages::-webkit-scrollbar-track,
+        .wardrobe-items::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+        }
+
+        .chat-messages::-webkit-scrollbar-thumb,
+        .wardrobe-items::-webkit-scrollbar-thumb {
+            background: #D4AF37;
+            border-radius: 10px;
+        }
+
+        /* Responsive */
+        @media (max-width: 968px) {
+            .stylist-layout {
+                grid-template-columns: 1fr;
+            }
+            
+            .nav-links {
+                display: none;
+            }
+            
+            .chat-container {
+                height: 500px;
+            }
+            
+            .message {
+                max-width: 90%;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="gradient-bg"></div>
+
+<nav class="nav">
+    <div class="logo">RETAIL-GENIE<span>.ai</span></div>
+    <div class="nav-links">
+        <a href="index.html">Home</a>
+        <a href="features.html">Features</a>
+        <a href="try-on.html">AR Try-On</a>
+        <a href="stylist.html" class="active">AI Stylist</a>
+        <a href="verdict.html">Verdict</a>
+        <a href="order.html">Cart</a>
+        <a href="about.html">About</a>
+        <a href="shop.html">Shop</a>
+        <a href="product-upload.html">Upload Product</a>
+        <a href="#" class="nav-btn">Sign In</a>
+    </div>
+</nav>
+
+<div class="container">
+    <div class="page-header">
+        <h1>AI Personal Stylist</h1>
+        <p>Your 24/7 fashion assistant powered by advanced AI</p>
+    </div>
+    
+    <div class="stylist-layout">
+        <!-- Chat Container -->
+        <div class="chat-container">
+            <div class="chat-header">
+                <div class="chat-avatar">
+                    <i class="fas fa-robot"></i>
+                </div>
+                <div class="chat-header-info">
+                    <h3>Genie AI Stylist <span class="chat-status"></span> Online</h3>
+                    <p>Ask me anything about fashion, style, or shopping</p>
+                </div>
+            </div>
+            
+            <div class="chat-messages" id="chatMessages">
+                <!-- Messages will appear here -->
+            </div>
+            
+            <div class="chat-input-container">
+                <div class="chat-input-wrapper">
+                    <textarea class="chat-input" id="chatInput" placeholder="Ask for style advice, outfit recommendations, or fashion tips..." rows="1" onkeypress="handleKeyPress(event)"></textarea>
+                    <button class="send-btn" onclick="sendMessage()">
+                        <i class="fas fa-paper-plane"></i>
+                    </button>
+                </div>
+                <div style="font-size: 0.7rem; color: rgba(255,255,255,0.4); margin-top: 0.5rem;">
+                    <i class="fas fa-magic"></i> Powered by Gemini AI
+                </div>
+            </div>
+        </div>
+        
+        <!-- Sidebar -->
+        <div class="stylist-sidebar">
+            <!-- Style Profile -->
+            <div class="style-profile">
+                <h3><i class="fas fa-user-circle"></i> Your Style Profile</h3>
+                <div class="style-tags" id="styleTags">
+                    <span class="style-tag" onclick="setStyle('casual')">Casual</span>
+                    <span class="style-tag" onclick="setStyle('formal')">Formal</span>
+                    <span class="style-tag" onclick="setStyle('luxury')">Luxury</span>
+                    <span class="style-tag" onclick="setStyle('streetwear')">Streetwear</span>
+                    <span class="style-tag" onclick="setStyle('minimalist')">Minimalist</span>
+                    <span class="style-tag" onclick="setStyle('bohemian')">Bohemian</span>
+                </div>
+                <div class="size-selector">
+                    <label style="display: block; margin-bottom: 0.5rem; font-size: 0.85rem;">Your Size</label>
+                    <select id="userSize" onchange="updateUserSize()" style="width: 100%; padding: 0.6rem; background: rgba(255,255,255,0.1); border: 1px solid rgba(212,175,55,0.3); border-radius: 12px; color: white;">
+                        <option value="XS">XS (Extra Small)</option>
+                        <option value="S">S (Small)</option>
+                        <option value="M" selected>M (Medium)</option>
+                        <option value="L">L (Large)</option>
+                        <option value="XL">XL (Extra Large)</option>
+                    </select>
+                </div>
+            </div>
+            
+            <!-- Wardrobe -->
+            <div class="wardrobe-section">
+                <h3><i class="fas fa-tshirt"></i> Your Wardrobe</h3>
+                <div class="wardrobe-items" id="wardrobeItems">
+                    <!-- Wardrobe items will be loaded -->
+                </div>
+                <button class="add-item-btn" onclick="addWardrobeItem()">
+                    <i class="fas fa-plus"></i> Add Item to Wardrobe
+                </button>
+            </div>
+            
+            <!-- Weather Widget -->
+            <div class="weather-widget">
+                <h3><i class="fas fa-cloud-sun"></i> Weather Today</h3>
+                <div class="weather-info" id="weatherInfo">
+                    <div class="weather-icon">
+                        <i class="fas fa-sun"></i>
+                    </div>
+                    <div class="weather-temp" id="weatherTemp">22°C</div>
+                    <div class="weather-desc" id="weatherDesc">Sunny</div>
+                </div>
+                <p style="font-size: 0.75rem; margin-top: 0.5rem; color: rgba(255,255,255,0.5);">
+                    <i class="fas fa-map-marker-alt"></i> New York, NY
+                </p>
+            </div>
+            
+            <!-- Style Tips -->
+            <div class="style-profile">
+                <h3><i class="fas fa-lightbulb"></i> Style Tip of the Day</h3>
+                <p style="font-size: 0.85rem; line-height: 1.5;" id="styleTip">
+                    Layer a turtleneck under your favorite blazer for a sophisticated winter look.
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<footer class="footer">
+    <div class="footer-content">
+        <div class="footer-section">
+            <h3>RETAIL-GENIE</h3>
+            <p>AI-Powered Hyper-Personalized Shopping Assistant</p>
+        </div>
+        <div class="footer-section">
+            <h3>Quick Links</h3>
+            <ul>
+                <li><a href="index.html">Home</a></li>
+                <li><a href="features.html">Features</a></li>
+                <li><a href="about.html">About Us</a></li>
+                <li><a href="shop.html">Shop</a></li>
+                <li><a href="product-upload.html">Upload Product</a></li>
+            </ul>
+        </div>
+        <div class="footer-section">
+            <h3>Support</h3>
+            <ul>
+                <li><a href="#">Help Center</a></li>
+                <li><a href="#">Returns Policy</a></li>
+                <li><a href="#">Contact Us</a></li>
+            </ul>
+        </div>
+        <div class="footer-section">
+            <h3>Contact</h3>
+            <ul>
+                <li><i class="fas fa-envelope"></i> hello@retailgenie.ai</li>
+                <li><i class="fas fa-phone"></i> +1 (555) 123-4567</li>
+            </ul>
+        </div>
+    </div>
+    <div class="footer-bottom">
+        <p>© 2026 AI | Team 57 - Retail-genie. All rights reserved.</p>
+    </div>
+</footer>
+
+<script src="js/stylist.js"></script>
+</body>
+</html>

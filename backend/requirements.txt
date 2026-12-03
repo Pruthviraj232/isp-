@@ -1,0 +1,10 @@
+flask
+flask-login
+flask-cors
+pymongo
+flask-session
+pandas
+scikit-learn
+numpy
+python-dotenv
+werkzeug

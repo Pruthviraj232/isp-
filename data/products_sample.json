@@ -1,0 +1,8 @@
+[
+  {"id":"1","name":"Classic White T-Shirt","category":"Apparel","tags":["cotton","casual","white"],"price":19.99,"description":"Comfortable cotton tee"},
+  {"id":"2","name":"Blue Denim Jeans","category":"Apparel","tags":["denim","blue","jeans"],"price":49.99,"description":"Stylish slim-fit jeans"},
+  {"id":"3","name":"Running Sneakers","category":"Footwear","tags":["sneakers","running","comfort"],"price":79.99,"description":"Lightweight running shoes"},
+  {"id":"4","name":"Leather Wallet","category":"Accessories","tags":["leather","wallet","men"],"price":29.99,"description":"Durable bifold wallet"},
+  {"id":"5","name":"Wireless Headphones","category":"Electronics","tags":["wireless","audio","headphones"],"price":99.99,"description":"Noise-isolating wireless headphones"},
+  {"id":"6","name":"Coffee Mug","category":"Home","tags":["ceramic","mug","coffee"],"price":12.99,"description":"12oz ceramic mug"}
+]

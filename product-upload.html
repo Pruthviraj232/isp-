@@ -1,0 +1,936 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Product Upload | Retail-genie Admin</title>
+    
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700;14..32,800&family=Playfair+Display:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #0A0A0F;
+            color: #FFFFFF;
+            overflow-x: hidden;
+        }
+
+        .gradient-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at 20% 50%, rgba(212, 175, 55, 0.08) 0%, transparent 50%),
+                        radial-gradient(circle at 80% 80%, rgba(212, 175, 55, 0.05) 0%, transparent 50%);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        /* Navigation */
+        .nav {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            padding: 1.2rem 5%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 100;
+            background: rgba(10, 10, 15, 0.95);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid rgba(212, 175, 55, 0.2);
+        }
+
+        .logo {
+            font-size: 1.6rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #D4AF37 0%, #F3E5AB 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            font-family: 'Playfair Display', serif;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 2rem;
+            align-items: center;
+        }
+
+        .nav-links a {
+            color: #FFFFFF;
+            text-decoration: none;
+            font-weight: 500;
+            font-size: 0.9rem;
+            transition: color 0.3s ease;
+        }
+
+        .nav-links a:hover,
+        .nav-links a.active {
+            color: #D4AF37;
+        }
+
+        .mobile-menu-btn {
+            display: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: #D4AF37;
+        }
+
+        /* Main Container */
+        .container {
+            position: relative;
+            z-index: 2;
+            padding-top: 80px;
+            min-height: 100vh;
+        }
+
+        /* Upload Form */
+        .upload-container {
+            max-width: 1000px;
+            margin: 2rem auto;
+            padding: 2rem;
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 24px;
+            border: 1px solid rgba(212, 175, 55, 0.2);
+        }
+
+        .upload-header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .upload-header h1 {
+            font-size: 2rem;
+            font-family: 'Playfair Display', serif;
+            margin-bottom: 0.5rem;
+            background: linear-gradient(135deg, #FFFFFF, #D4AF37);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .upload-header p {
+            color: rgba(255, 255, 255, 0.6);
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            color: #D4AF37;
+            font-weight: 500;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 0.8rem;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(212, 175, 55, 0.3);
+            border-radius: 12px;
+            color: white;
+            font-family: inherit;
+            transition: all 0.3s ease;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #D4AF37;
+            box-shadow: 0 0 10px rgba(212, 175, 55, 0.2);
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+
+        /* Image Upload */
+        .image-upload-area {
+            border: 2px dashed rgba(212, 175, 55, 0.3);
+            border-radius: 16px;
+            padding: 2rem;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: rgba(255, 255, 255, 0.02);
+        }
+
+        .image-upload-area:hover {
+            border-color: #D4AF37;
+            background: rgba(212, 175, 55, 0.05);
+        }
+
+        .image-upload-area i {
+            font-size: 3rem;
+            color: #D4AF37;
+            margin-bottom: 1rem;
+        }
+
+        .image-preview {
+            margin-top: 1rem;
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .preview-item {
+            position: relative;
+            width: 100px;
+            height: 100px;
+            border-radius: 12px;
+            overflow: hidden;
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .preview-item img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .remove-image {
+            position: absolute;
+            top: 5px;
+            right: 5px;
+            width: 20px;
+            height: 20px;
+            background: #f44336;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 0.7rem;
+        }
+
+        /* Size & Color Inputs */
+        .dynamic-inputs {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin-top: 0.5rem;
+        }
+
+        .size-tag, .color-tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.4rem 0.8rem;
+            background: rgba(212, 175, 55, 0.1);
+            border-radius: 100px;
+            font-size: 0.85rem;
+        }
+
+        .add-btn {
+            background: rgba(212, 175, 55, 0.2);
+            border: 1px dashed rgba(212, 175, 55, 0.5);
+            padding: 0.4rem 1rem;
+            border-radius: 100px;
+            color: #D4AF37;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .add-btn:hover {
+            background: rgba(212, 175, 55, 0.3);
+        }
+
+        /* Submit Button */
+        .submit-btn {
+            width: 100%;
+            padding: 1rem;
+            background: linear-gradient(135deg, #D4AF37, #B49450);
+            border: none;
+            border-radius: 100px;
+            color: #0A0A0F;
+            font-weight: 700;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 1rem;
+        }
+
+        .submit-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(212, 175, 55, 0.3);
+        }
+
+        /* Product List */
+        .product-list {
+            margin-top: 3rem;
+        }
+
+        .product-list h2 {
+            font-size: 1.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .products-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .product-card {
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 16px;
+            overflow: hidden;
+            border: 1px solid rgba(212, 175, 55, 0.1);
+            transition: all 0.3s ease;
+        }
+
+        .product-card:hover {
+            transform: translateY(-5px);
+            border-color: rgba(212, 175, 55, 0.3);
+        }
+
+        .product-image {
+            height: 180px;
+            overflow: hidden;
+        }
+
+        .product-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .product-info {
+            padding: 1rem;
+        }
+
+        .product-name {
+            font-weight: 600;
+            margin-bottom: 0.3rem;
+        }
+
+        .product-price {
+            color: #D4AF37;
+            font-weight: 600;
+        }
+
+        .delete-btn {
+            margin-top: 0.5rem;
+            padding: 0.3rem;
+            background: rgba(244, 67, 54, 0.2);
+            border: none;
+            border-radius: 8px;
+            color: #f44336;
+            cursor: pointer;
+            width: 100%;
+            transition: all 0.3s ease;
+        }
+
+        .delete-btn:hover {
+            background: #f44336;
+            color: white;
+        }
+
+        /* Footer */
+        .footer {
+            background: rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(20px);
+            border-top: 1px solid rgba(212, 175, 55, 0.1);
+            padding: 2rem 5% 1rem;
+            margin-top: 3rem;
+        }
+
+        .footer-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 2rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .footer-section h3 {
+            color: #D4AF37;
+            margin-bottom: 0.8rem;
+            font-size: 0.9rem;
+        }
+
+        .footer-section ul {
+            list-style: none;
+        }
+
+        .footer-section ul li {
+            margin-bottom: 0.3rem;
+        }
+
+        .footer-section ul li a {
+            color: rgba(255, 255, 255, 0.5);
+            text-decoration: none;
+            font-size: 0.8rem;
+        }
+
+        .footer-bottom {
+            text-align: center;
+            padding-top: 1rem;
+            border-top: 1px solid rgba(212, 175, 55, 0.1);
+            color: rgba(255, 255, 255, 0.4);
+            font-size: 0.7rem;
+        }
+
+        @media (max-width: 768px) {
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+            
+            .mobile-menu-btn {
+                display: block;
+            }
+            
+            .nav-links {
+                position: fixed;
+                top: 70px;
+                left: -100%;
+                width: 100%;
+                height: calc(100vh - 70px);
+                background: rgba(10, 10, 15, 0.98);
+                flex-direction: column;
+                padding: 2rem;
+                transition: left 0.3s ease;
+            }
+            
+            .nav-links.active {
+                left: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="gradient-bg"></div>
+
+<nav class="nav">
+    <div class="logo">RETAIL-GENIE<span>.ai</span></div>
+    <div class="mobile-menu-btn" onclick="toggleMobileMenu()">
+        <i class="fas fa-bars"></i>
+    </div>
+    <div class="nav-links">
+        <a href="index.html">Home</a>
+        <a href="features.html">Features</a>
+        <a href="shop.html">Shop</a>
+        <a href="order.html">Cart</a>
+        <a href="product-upload.html" class="active">Upload</a>
+        <a href="#" class="nav-btn">Admin</a>
+    </div>
+</nav>
+
+<div class="container">
+    <div class="upload-container">
+        <div class="upload-header">
+            <h1><i class="fas fa-cloud-upload-alt"></i> Upload New Product</h1>
+            <p>Add shirts, sweaters, dresses, and more to your collection</p>
+        </div>
+
+        <form id="productForm" onsubmit="uploadProduct(event)">
+            <div class="form-row">
+                <div class="form-group">
+                    <label><i class="fas fa-tag"></i> Product Name *</label>
+                    <input type="text" id="productName" required placeholder="e.g., Premium Cashmere Sweater">
+                </div>
+                <div class="form-group">
+                    <label><i class="fas fa-dollar-sign"></i> Price *</label>
+                    <input type="number" id="productPrice" required step="0.01" placeholder="0.00">
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label><i class="fas fa-tags"></i> Original Price</label>
+                    <input type="number" id="originalPrice" step="0.01" placeholder="0.00">
+                </div>
+                <div class="form-group">
+                    <label><i class="fas fa-list"></i> Category *</label>
+                    <select id="productCategory" required>
+                        <option value="">Select Category</option>
+                        <option value="Sweater">Sweater</option>
+                        <option value="Coat">Coat</option>
+                        <option value="Jacket">Jacket</option>
+                        <option value="Dress">Dress</option>
+                        <option value="Shirt">Shirt</option>
+                        <option value="Bottom">Bottom</option>
+                        <option value="Accessory">Accessory</option>
+                        <option value="Shoes">Shoes</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label><i class="fas fa-align-left"></i> Description</label>
+                <textarea id="productDescription" rows="3" placeholder="Describe the product..."></textarea>
+            </div>
+
+            <div class="form-group">
+                <label><i class="fas fa-ruler"></i> Material / Fabric</label>
+                <input type="text" id="productMaterial" placeholder="e.g., 100% Cashmere, Cotton, Silk">
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label><i class="fas fa-tshirt"></i> Fit Type</label>
+                    <select id="productFit">
+                        <option value="true_to_size">True to Size</option>
+                        <option value="runs_small">Runs Small</option>
+                        <option value="runs_large">Runs Large</option>
+                        <option value="runs_slightly_small">Runs Slightly Small</option>
+                        <option value="runs_slightly_large">Runs Slightly Large</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label><i class="fas fa-star"></i> Rating</label>
+                    <input type="number" id="productRating" step="0.1" min="0" max="5" placeholder="4.5">
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label><i class="fas fa-expand"></i> Sizes</label>
+                    <div class="dynamic-inputs" id="sizesContainer">
+                        <div class="size-tag">S</div>
+                        <div class="size-tag">M</div>
+                        <div class="size-tag">L</div>
+                    </div>
+                    <div style="display: flex; gap: 0.5rem; margin-top: 0.5rem;">
+                        <input type="text" id="newSize" placeholder="Add size (XS, S, M, L, XL, XXL)" style="flex: 1;">
+                        <button type="button" class="add-btn" onclick="addSize()"><i class="fas fa-plus"></i> Add</button>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label><i class="fas fa-palette"></i> Colors</label>
+                    <div class="dynamic-inputs" id="colorsContainer">
+                        <div class="color-tag">Black</div>
+                        <div class="color-tag">White</div>
+                        <div class="color-tag">Navy</div>
+                    </div>
+                    <div style="display: flex; gap: 0.5rem; margin-top: 0.5rem;">
+                        <input type="text" id="newColor" placeholder="Add color" style="flex: 1;">
+                        <button type="button" class="add-btn" onclick="addColor()"><i class="fas fa-plus"></i> Add</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label><i class="fas fa-image"></i> Product Images</label>
+                <div class="image-upload-area" onclick="document.getElementById('imageUpload').click()">
+                    <i class="fas fa-cloud-upload-alt"></i>
+                    <p>Click to upload images</p>
+                    <small>PNG, JPG up to 5MB</small>
+                </div>
+                <input type="file" id="imageUpload" multiple accept="image/*" style="display: none;" onchange="previewImages(event)">
+                <div class="image-preview" id="imagePreview"></div>
+            </div>
+
+            <div class="form-group">
+                <label><i class="fas fa-trophy"></i> Badge (Optional)</label>
+                <select id="productBadge">
+                    <option value="">None</option>
+                    <option value="sale">Sale</option>
+                    <option value="new">New Arrival</option>
+                    <option value="luxury">Luxury</option>
+                    <option value="bestseller">Bestseller</option>
+                </select>
+            </div>
+
+            <button type="submit" class="submit-btn">
+                <i class="fas fa-save"></i> Upload Product
+            </button>
+        </form>
+
+        <!-- Product List -->
+        <div class="product-list">
+            <h2><i class="fas fa-boxes"></i> Your Products</h2>
+            <div class="products-grid" id="productsGrid">
+                <!-- Products will be loaded here -->
+            </div>
+        </div>
+    </div>
+</div>
+
+<footer class="footer">
+    <div class="footer-content">
+        <div class="footer-section">
+            <h3>RETAIL-GENIE</h3>
+            <p>AI-Powered Shopping Assistant</p>
+        </div>
+        <div class="footer-section">
+            <h3>Quick Links</h3>
+            <ul>
+                <li><a href="index.html">Home</a></li>
+                <li><a href="shop.html">Shop</a></li>
+                <li><a href="product-upload.html">Upload Product</a></li>
+            </ul>
+        </div>
+        <div class="footer-section">
+            <h3>Support</h3>
+            <ul>
+                <li><a href="#">Help Center</a></li>
+                <li><a href="#">Contact Us</a></li>
+            </ul>
+        </div>
+    </div>
+    <div class="footer-bottom">
+        <p>© 2026 Retail-Genie | Team 57 - All rights reserved.</p>
+    </div>
+</footer>
+
+<script>
+// ============================================
+// PRODUCT STORAGE
+// ============================================
+
+let products = [];
+
+function loadProducts() {
+    const saved = localStorage.getItem('retailGenieProducts');
+    if (saved) {
+        products = JSON.parse(saved);
+    } else {
+        // Default products
+        products = [
+            {
+                id: 1,
+                name: "Luxury Cashmere Sweater",
+                price: 289,
+                originalPrice: 389,
+                category: "Sweater",
+                description: "Premium 100% cashmere sweater",
+                material: "100% Cashmere",
+                fit: "true_to_size",
+                rating: 4.8,
+                sizes: ["S", "M", "L"],
+                colors: ["Black", "Navy", "Burgundy"],
+                images: ["https://images.unsplash.com/photo-1576871337632-b9aef4c17ab9?w=200&h=200&fit=crop"],
+                badge: "sale"
+            },
+            {
+                id: 2,
+                name: "Italian Wool Coat",
+                price: 459,
+                originalPrice: 659,
+                category: "Coat",
+                description: "Classic Italian wool coat",
+                material: "80% Wool",
+                fit: "true_to_size",
+                rating: 4.9,
+                sizes: ["S", "M", "L", "XL"],
+                colors: ["Camel", "Charcoal", "Black"],
+                images: ["https://images.unsplash.com/photo-1539533113208-f6df8cc8b543?w=200&h=200&fit=crop"],
+                badge: "sale"
+            }
+        ];
+        saveProducts();
+    }
+    renderProductList();
+}
+
+function saveProducts() {
+    localStorage.setItem('retailGenieProducts', JSON.stringify(products));
+    // Also update the shop page products
+    if (typeof updateShopProducts === 'function') {
+        updateShopProducts(products);
+    }
+}
+
+function renderProductList() {
+    const container = document.getElementById('productsGrid');
+    if (!container) return;
+    
+    if (products.length === 0) {
+        container.innerHTML = '<p style="text-align: center; grid-column: 1/-1;">No products yet. Upload your first product!</p>';
+        return;
+    }
+    
+    container.innerHTML = products.map(product => `
+        <div class="product-card">
+            <div class="product-image">
+                <img src="${product.images[0]}" alt="${product.name}">
+            </div>
+            <div class="product-info">
+                <div class="product-name">${product.name}</div>
+                <div class="product-price">$${product.price}</div>
+                <div class="product-category" style="font-size: 0.7rem; color: #D4AF37;">${product.category}</div>
+                <button class="delete-btn" onclick="deleteProduct(${product.id})">
+                    <i class="fas fa-trash"></i> Delete
+                </button>
+            </div>
+        </div>
+    `).join('');
+}
+
+// ============================================
+// SIZE & COLOR MANAGEMENT
+// ============================================
+
+let sizes = ["S", "M", "L"];
+let colors = ["Black", "White", "Navy"];
+let uploadedImages = [];
+
+function addSize() {
+    const input = document.getElementById('newSize');
+    const size = input.value.trim().toUpperCase();
+    if (size && !sizes.includes(size)) {
+        sizes.push(size);
+        updateSizesDisplay();
+        input.value = '';
+    }
+}
+
+function removeSize(size) {
+    sizes = sizes.filter(s => s !== size);
+    updateSizesDisplay();
+}
+
+function updateSizesDisplay() {
+    const container = document.getElementById('sizesContainer');
+    container.innerHTML = sizes.map(size => `
+        <div class="size-tag">
+            ${size}
+            <i class="fas fa-times" style="cursor: pointer; margin-left: 0.5rem;" onclick="removeSize('${size}')"></i>
+        </div>
+    `).join('');
+}
+
+function addColor() {
+    const input = document.getElementById('newColor');
+    const color = input.value.trim();
+    if (color && !colors.includes(color)) {
+        colors.push(color);
+        updateColorsDisplay();
+        input.value = '';
+    }
+}
+
+function removeColor(color) {
+    colors = colors.filter(c => c !== color);
+    updateColorsDisplay();
+}
+
+function updateColorsDisplay() {
+    const container = document.getElementById('colorsContainer');
+    container.innerHTML = colors.map(color => `
+        <div class="color-tag">
+            ${color}
+            <i class="fas fa-times" style="cursor: pointer; margin-left: 0.5rem;" onclick="removeColor('${color}')"></i>
+        </div>
+    `).join('');
+}
+
+// ============================================
+// IMAGE UPLOAD & PREVIEW
+// ============================================
+
+function previewImages(event) {
+    const files = event.target.files;
+    const previewContainer = document.getElementById('imagePreview');
+    
+    for (let i = 0; i < files.length; i++) {
+        const file = files[i];
+        if (file.type.startsWith('image/')) {
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                uploadedImages.push(e.target.result);
+                updateImagePreview();
+            };
+            reader.readAsDataURL(file);
+        }
+    }
+}
+
+function updateImagePreview() {
+    const container = document.getElementById('imagePreview');
+    container.innerHTML = uploadedImages.map((img, index) => `
+        <div class="preview-item">
+            <img src="${img}" alt="Preview">
+            <div class="remove-image" onclick="removeImage(${index})">
+                <i class="fas fa-times"></i>
+            </div>
+        </div>
+    `).join('');
+}
+
+function removeImage(index) {
+    uploadedImages.splice(index, 1);
+    updateImagePreview();
+}
+
+// ============================================
+// UPLOAD PRODUCT
+// ============================================
+
+function uploadProduct(event) {
+    event.preventDefault();
+    
+    // Get form values
+    const name = document.getElementById('productName').value;
+    const price = parseFloat(document.getElementById('productPrice').value);
+    const originalPrice = parseFloat(document.getElementById('originalPrice').value) || price;
+    const category = document.getElementById('productCategory').value;
+    const description = document.getElementById('productDescription').value;
+    const material = document.getElementById('productMaterial').value;
+    const fit = document.getElementById('productFit').value;
+    const rating = parseFloat(document.getElementById('productRating').value) || 4.5;
+    const badge = document.getElementById('productBadge').value;
+    
+    // Validation
+    if (!name || !price || !category) {
+        showNotification('Please fill in all required fields', 'error');
+        return;
+    }
+    
+    if (uploadedImages.length === 0) {
+        // Use placeholder image
+        uploadedImages.push('https://via.placeholder.com/200x200/D4AF37/0A0A0F?text=New+Product');
+    }
+    
+    // Create product object
+    const newProduct = {
+        id: Date.now(),
+        name: name,
+        price: price,
+        originalPrice: originalPrice,
+        category: category,
+        description: description,
+        material: material,
+        fit: fit,
+        rating: rating,
+        sizes: [...sizes],
+        colors: [...colors],
+        images: [...uploadedImages],
+        thumbnail: uploadedImages[0],
+        badge: badge,
+        reviewCount: 0,
+        inStock: true,
+        createdAt: new Date().toISOString()
+    };
+    
+    // Add to products array
+    products.push(newProduct);
+    saveProducts();
+    
+    // Reset form
+    resetForm();
+    
+    // Show success
+    showNotification(`${name} uploaded successfully!`, 'success');
+    
+    // Render updated list
+    renderProductList();
+}
+
+function resetForm() {
+    document.getElementById('productForm').reset();
+    sizes = ["S", "M", "L"];
+    colors = ["Black", "White", "Navy"];
+    uploadedImages = [];
+    updateSizesDisplay();
+    updateColorsDisplay();
+    updateImagePreview();
+}
+
+function deleteProduct(productId) {
+    if (confirm('Are you sure you want to delete this product?')) {
+        products = products.filter(p => p.id !== productId);
+        saveProducts();
+        renderProductList();
+        showNotification('Product deleted', 'info');
+    }
+}
+
+// ============================================
+// NOTIFICATION SYSTEM
+// ============================================
+
+function showNotification(message, type) {
+    const notification = document.createElement('div');
+    const colors = {
+        success: '#4CAF50',
+        error: '#f44336',
+        warning: '#FF9800',
+        info: '#2196F3'
+    };
+    
+    notification.style.cssText = `
+        position: fixed;
+        bottom: 20px;
+        right: 20px;
+        padding: 1rem 1.5rem;
+        background: ${colors[type]};
+        color: white;
+        border-radius: 12px;
+        z-index: 10000;
+        animation: slideIn 0.3s ease;
+        box-shadow: 0 5px 20px rgba(0,0,0,0.2);
+    `;
+    notification.innerHTML = `<i class="fas ${type === 'success' ? 'fa-check-circle' : 'fa-info-circle'}"></i> ${message}`;
+    document.body.appendChild(notification);
+    
+    setTimeout(() => {
+        notification.style.animation = 'slideOut 0.3s ease';
+        setTimeout(() => notification.remove(), 300);
+    }, 3000);
+}
+
+function toggleMobileMenu() {
+    document.querySelector('.nav-links').classList.toggle('active');
+}
+
+// Add animation styles
+const style = document.createElement('style');
+style.textContent = `
+    @keyframes slideIn {
+        from { transform: translateX(100%); opacity: 0; }
+        to { transform: translateX(0); opacity: 1; }
+    }
+    @keyframes slideOut {
+        from { transform: translateX(0); opacity: 1; }
+        to { transform: translateX(100%); opacity: 0; }
+    }
+`;
+document.head.appendChild(style);
+
+// Initialize
+document.addEventListener('DOMContentLoaded', () => {
+    loadProducts();
+    updateSizesDisplay();
+    updateColorsDisplay();
+    
+    // GSAP Animations
+    gsap.from(".upload-container", {
+        duration: 0.6,
+        y: 30,
+        opacity: 0,
+        ease: "power3.out"
+    });
+});
+
+// Export functions for global use
+window.addSize = addSize;
+window.removeSize = removeSize;
+window.addColor = addColor;
+window.removeColor = removeColor;
+window.uploadProduct = uploadProduct;
+window.deleteProduct = deleteProduct;
+window.toggleMobileMenu = toggleMobileMenu;
+</script>
+</body>
+</html>
